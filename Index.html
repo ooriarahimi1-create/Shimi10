@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آکادمی جادویی اتم‌ها</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:'Vazirmatn',sans-serif;
+ background:linear-gradient(145deg,#25164b,#583b83,#b276b5);
+ color:#fff;min-height:100vh;padding:18px;
+}
+#app{max-width:650px;margin:auto}
+.screen{display:none}
+.screen.active{display:block}
+.panel{
+ background:rgba(255,255,255,.12);
+ border:1px solid rgba(255,255,255,.25);
+ border-radius:25px;padding:23px;
+ box-shadow:0 15px 40px #180d3540;
+ backdrop-filter:blur(12px);
+}
+.hero{text-align:center;padding:35px 15px}
+.crown{font-size:65px}
+h1{font-size:30px;color:#ffe0fa;margin:12px 0}
+h2{color:#ffe0fa}
+p{line-height:2}
+.subtitle{color:#f6d9f4}
+button{
+ font-family:inherit;border:0;cursor:pointer;
+ font-size:15px;font-weight:800;border-radius:15px;
+ padding:13px 19px;transition:.2s;
+}
+button:active{transform:scale(.97)}
+.primary{
+ background:linear-gradient(100deg,#ff92ce,#d9a3ff);
+ color:#49235f;width:100%;margin-top:15px;
+ box-shadow:0 5px 15px #120b3540;
+}
+.secondary{
+ background:#ffffff20;color:white;
+ border:1px solid #ffffff55;margin-top:10px;width:100%;
+}
+.stars{color:#ffe18a;letter-spacing:5px;font-size:24px}
+.info{
+ display:flex;justify-content:space-around;gap:8px;
+ margin:20px 0;
+}
+.info div{
+ background:#ffffff17;border-radius:15px;
+ padding:12px;text-align:center;flex:1;
+ font-size:13px;
+}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.stage{
+ padding:15px 8px;border-radius:18px;
+ background:#ffffff18;border:1px solid #ffffff30;
+ text-align:center;cursor:pointer;
+}
+.stage.locked{opacity:.38;cursor:not-allowed}
+.stage.done{background:#d9a3ff30;border-color:#ffb8e8}
+.stage b{display:block;margin:6px 0}
+.stage span{font-size:26px}
+.top{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:18px;
+}
+.progress{
+ height:10px;background:#ffffff25;border-radius:20px;
+ overflow:hidden;margin:12px 0 22px;
+}
+#bar{height:100%;width:0;background:#ffaddd;transition:.3s}
+.tag{
+ display:inline-block;background:#ffffff20;
+ padding:6px 12px;border-radius:20px;font-size:12px;
+}
+.question{font-size:18px;line-height:2;margin:20px 0}
+.options{display:grid;gap:10px}
+.option{
+ text-align:right;width:100%;background:#ffffff17;
+ color:white;border:1px solid #ffffff40;
+}
+.option:hover{background:#ffffff30}
+.option.correct{background:#267c6570;border:2px solid #8bffd2}
+.option.wrong{background:#a52f5870;border:2px solid #ff9eb7}
+.option:disabled{cursor:default}
+#feedback{
+ display:none;margin-top:17px;padding:16px;
+ border-radius:16px;background:#ffffff20;line-height:2;
+}
+#feedback.show{display:block}
+#feedback strong{color:#ffe3a4}
+.small{font-size:12px;color:#e8d5f4}
+.footer{text-align:center;font-size:12px;color:#e5c9ed;margin:20px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- صفحه شروع -->
+<section id="home" class="screen active">
+ <div class="panel hero">
+  <div class="crown">👑</div>
+  <div class="stars">✦ ✧ ✦</div>
+  <h1>آکادمی جادویی اتم‌ها</h1>
+  <p class="subtitle">یک سفر اسرارآمیز در دنیای عناصر شیمیایی!</p>
+  <div style="font-size:45px">🧪 🪄 ⚛️</div>
+  <p>شاهزاده‌های دانشمند! جدول تناوبی به‌هم ریخته است. برای نجات سرزمین عناصر، باید رمز آرایش الکترونی را کشف کنید.</p>
+  <button class="primary" onclick="showMap()">✨ ورود به آکادمی</button>
+  <p class="small">ویژه دانش‌آموزان پایه دهم | فصل اول</p>
+ </div>
+</section>
+
+<!-- نقشه مراحل -->
+<section id="map" class="screen">
+ <div class="panel">
+  <div class="top">
+   <span>🌸 نقشه آکادمی</span>
+   <span>⭐ <b id="total">۰</b></span>
+  </div>
+  <h2>قلمروهای جادویی</h2>
+  <p class="small">با حل هر معما، مرحله بعدی آزاد می‌شود.</p>
+  <div class="map" id="stages"></div>
+  <button class="secondary" onclick="showHome()">بازگشت به خانه</button>
+ </div>
+</section>
+
+<!-- صفحه سوال -->
+<section id="quiz" class="screen">
+ <div class="panel">
+  <div class="top">
+   <span id="stageName">🌙 مرحله اول</span>
+   <span>⭐ <b id="score">۰</b></span>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <span class="tag" id="number">معمای ۱ از ۱۰</span>
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+  <div id="feedback"></div>
+  <button id="next" class="primary" style="display:none" onclick="nextQuestion()">ادامه مأموریت ✨</button>
+  <button class="secondary" onclick="showMap()">خروج از مرحله</button>
+ </div>
+</section>
+
+<!-- پایان -->
+<section id="end" class="screen">
+ <div class="panel hero">
+  <div style="font-size:70px">🏆</div>
+  <h1>ملکه دنیای اتم‌ها!</h1>
+  <p>تو توانستی رمزهای جدول تناوبی را کشف کنی.</p>
+  <div class="stars" id="finalStars"></div>
+  <h2 id="finalScore"></h2>
+  <p id="rank"></p>
+  <button class="primary" onclick="restart()">🔄 شروع دوباره</button>
+  <button class="secondary" onclick="showMap()">دیدن نقشه</button>
+ </div>
+</section>
+
+<div class="footer">💜 آکادمی جادویی اتم‌ها | شیمی دهم 💜</div>
+</div>
+
+<script>
+const questions=[
+{
+stage:"🌷 باغ آرایش الکترونی",
+q:"اتم اکسیژن ۸ الکترون دارد. کدام آرایش الکترونی برای آن درست است؟",
+o:["۱s² ۲s² ۲p⁴","۱s² ۲s⁴ ۲p²","۱s² ۲p⁶","۱s² ۲s² ۲p⁶"],
+a:0,
+e:"در اکسیژن ابتدا زیرلایه ۱s با دو الکترون، سپس ۲s با دو الکترون و در نهایت ۲p با چهار الکترون پر می‌شود. مجموع الکترون‌ها ۸ است."
+},
+{
+stage:"🌙 قصر لایه‌ها",
+q:"دو عنصر در یک دوره جدول تناوبی قرار دارند. کدام ویژگی در آرایش الکترونی آن‌ها مشترک است؟",
+o:["تعداد الکترون‌های ظرفیت","تعداد لایه‌های اشغال‌شده","تعداد کل الکترون‌ها","تعداد زیرلایه‌های پرشده"],
+a:1,
+e:"شماره دوره نشان‌دهنده تعداد لایه‌های الکترونی اشغال‌شده در اتم است. بنابراین عناصر یک دوره تعداد لایه‌های اشغال‌شده یکسانی دارند."
+},
+{
+stage:"💎 معدن الکترون ظرفیت",
+q:"عنصری آرایش الکترونی ۱s² ۲s² ۲p⁶ ۳s² ۳p⁵ دارد. این عنصر در کدام گروه قرار می‌گیرد؟",
+o:["گروه ۲","گروه ۱۵","گروه ۱۷","گروه ۱۸"],
+a:2,
+e:"لایه ظرفیت این عنصر ۳s² ۳p⁵ است؛ یعنی ۷ الکترون ظرفیت دارد. پس در گروه ۱۷ قرار می‌گیرد."
+},
+{
+stage:"🦋 پل عبور از دوره‌ها",
+q:"چرا سدیم و پتاسیم در یک گروه جدول تناوبی قرار دارند؟",
+o:["چون عدد اتمی برابر دارند","چون تعداد لایه‌های یکسان دارند","چون هر دو یک الکترون ظرفیت دارند","چون جرم اتمی آن‌ها برابر است"],
+a:2,
+e:"سدیم و پتاسیم هر دو یک الکترون در لایه ظرفیت دارند. همین شباهت در آرایش الکترونی لایه آخر، موجب قرار گرفتن آن‌ها در یک گروه و شباهت خواص شیمیایی‌شان می‌شود."
+},
+{
+stage:"🔮 تالار زیرلایه‌ها",
+q:"حداکثر چند الکترون می‌توانند در یک زیرلایه p جای بگیرند؟",
+o:["۲","۴","۶","۱۰"],
+a:2,
+e:"زیرلایه p شامل سه اوربیتال است. هر اوربیتال حداکثر دو الکترون دارد؛ پس ظرفیت زیرلایه p برابر ۶ الکترون است."
+},
+{
+stage:"🪄 معمای سیلیکون",
+q:"آرایش الکترونی سیلیسیم با عدد اتمی ۱۴ برابر ۲،۸،۴ است. کدام نتیجه درست است؟",
+o:["دوره دوم، گروه ۱۴","دوره سوم، گروه ۱۴","دوره سوم، گروه ۴","دوره چهارم، گروه ۱۴"],
+a:1,
+e:"سه لایه اشغال‌شده نشان‌دهنده دوره سوم است. چهار الکترون ظرفیت در عناصر اصلی نشان‌دهنده گروه ۱۴ است."
+},
+{
+stage:"🌟 آزمایشگاه اوربیتال",
+q:"در سه اوربیتال هم‌انرژی زیرلایه 2p، سه الکترون قرار می‌گیرند. طبق قاعده هوند، آرایش درست کدام است؟",
+o:["دو الکترون در یک اوربیتال و یک اوربیتال خالی","هر سه الکترون در سه اوربیتال جداگانه","هر سه الکترون در یک اوربیتال","دو اوربیتال خالی و یک اوربیتال با سه الکترون"],
+a:1,
+e:"طبق قاعده هوند، اوربیتال‌های هم‌انرژی ابتدا به صورت تک‌الکترونی و با اسپین موازی پر می‌شوند."
+},
+{
+stage:"💜 رمز عنصر ناشناس",
+q:"عنصری در دوره سوم و گروه ۱۷ قرار دارد. کدام آرایش لایه‌ای به آن تعلق دارد؟",
+o:["۲،۸،۱","۲،۸،۲","۲،۸،۷","۲،۸،۸"],
+a:2,
+e:"دوره سوم یعنی سه لایه اشغال‌شده و گروه ۱۷ در عناصر اصلی یعنی هفت الکترون ظرفیت. آرایش آن ۲،۸،۷ است؛ این عنصر کلر است."
+},
+{
+stage:"👑 قصر جدول تناوبی",
+q:"کدام توضیح، دلیل شباهت شیمیایی عناصر یک گروه اصلی را بهتر بیان می‌کند؟",
+o:["جرم اتمی آن‌ها برابر است","تعداد پروتون‌های آن‌ها برابر است","آرایش الکترونی لایه ظرفیت مشابهی دارند","تعداد لایه‌های آن‌ها برابر است"],
+a:2,
+e:"رفتار شیمیایی عناصر تا حد زیادی به الکترون‌های لایه ظرفیت وابسته است. عناصر یک گروه اصلی آرایش مشابهی در لایه ظرفیت دارند."
+},
+{
+stage:"🌌 نبرد نهایی",
+q:"عنصر X دارای آرایش الکترونی ۱s² ۲s² ۲p⁶ ۳s² ۳p¹ است. اگر یک عنصر در همان دوره و گروه ۱۷ باشد، کدام آرایش به آن تعلق دارد؟",
+o:[
+"۱s² ۲s² ۲p⁶ ۳s² ۳p⁵",
+"۱s² ۲s² ۲p⁶ ۳s²",
+"۱s² ۲s² ۲p⁶ ۳s¹",
+"۱s² ۲s² ۲p⁶ ۳s² ۳p⁶"
+],
+a:0,
+e:"عنصر X آلومینیم است و در دوره سوم قرار دارد. عنصر گروه ۱۷ همین دوره، کلر است که آرایش آن ۱s² ۲s² ۲p⁶ ۳s² ۳p⁵ خواهد بود."
+}
+];
+
+const names=[
+"باغ آرایش الکترونی","قصر لایه‌ها","معدن الکترون ظرفیت",
+"پل عبور از دوره‌ها","تالار زیرلایه‌ها","معمای سیلیکون",
+"آزمایشگاه اوربیتال","رمز عنصر ناشناس","قصر جدول تناوبی","نبرد نهایی"
+];
+const icons=["🌷","🌙","💎","🦋","🔮","🪄","🌟","💜","👑","🌌"];
+let unlocked=1,done=[],score=0,current=0,answered=false;
+
+function fa(n){return String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d])}
+function screen(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+function showHome(){screen('home')}
+function showMap(){
+ screen('map');renderMap();
+ document.getElementById('total').innerText=fa(score);
+}
+function renderMap(){
+ document.getElementById('stages').innerHTML=questions.map((q,i)=>{
+ let lock=i>=unlocked&&!done.includes(i);
+ return `<div class="stage ${lock?'locked':''} ${done.includes(i)?'done':''}"
+ onclick="${lock?'':`start(${i})`}">
+ <span>${done.includes(i)?'⭐':lock?'🔒':icons[i]}</span>
+ <b>مرحله ${fa(i+1)}</b>
+ <small>${names[i]}</small>
+ </div>`;
+ }).join('');
+}
+function start(i){
+ current=i;answered=false;screen('quiz');renderQuestion();
+}
+function renderQuestion(){
+ let q=questions[current];
+ document.getElementById('stageName').innerText=q.stage;
+ document.getElementById('number').innerText=`معمای ${fa(current+1)} از ${fa(10)}`;
+ document.getElementById('score').innerText=fa(score);
+ document.getElementById('bar').style.width=(current/10*100)+'%';
+ document.getElementById('question').innerText=q.q;
+ document.getElementById('feedback').className='';
+ document.getElementById('feedback').innerHTML='';
+ document.getElementById('next').style.display='none';
+ document.getElementById('options').innerHTML=q.o.map((v,i)=>
+ `<button class="option" onclick="answer(${i})">${['الف','ب','ج','د'][i]}) ${v}</button>`
+ ).join('');
+}
+function answer(i){
+ if(answered)return;
+ answered=true;
+ let q=questions[current];
+ let buttons=document.querySelectorAll('.option');
+ buttons.forEach((b,j)=>{
+ b.disabled=true;
+ if(j===q.a)b.classList.add('correct');
+ else if(j===i)b.classList.add('wrong');
+ });
+ let ok=i===q.a;
+ if(ok)score++;
+ document.getElementById('score').innerText=fa(score);
+ let fb=document.getElementById('feedback');
+ fb.innerHTML=(ok?'🌸 آفرین! پاسخ درست است.':'💗 این بار درست نبود!')+
+ '<br><strong>پاسخ صحیح: '+q.o[q.a]+'</strong><br>'+q.e;
+ fb.classList.add('show');
+ document.getElementById('next').style.display='block';
+ document.getElementById('next').innerText=current===9?'مشاهده نتیجه نهایی 🏆':'رفتن به مرحله بعد ✨';
+}
+function nextQuestion(){
+ done.push(current);
+ unlocked=Math.max(unlocked,Math.min(10,current+2));
+ if(current===9){
+ screen('end');
+ document.getElementById('finalScore').innerText=fa(score)+' از ۱۰';
+ document.getElementById('finalStars').innerText='★ '.repeat(score)+'☆ '.repeat(10-score);
+ document.getElementById('rank').innerText=
+ score>=9?'👑 نابغه بزرگ آکادمی!':score>=7?'🌟 دانشمند افتخارآفرین!':score>=5?'🦋 کاوشگر پرتلاش!':'🌷 با تمرین بیشتر، ملکه اتم‌ها می‌شوی!';
+ }else{
+ showMap();
+ }
+}
+function restart(){
+ score=0;current=0;unlocked=1;done=[];
+ showMap();
+}
+</script>
+</body>
+</html>
